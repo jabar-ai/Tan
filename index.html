@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rundown Robotik</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --hw:       #b84c1e;  --hw-light: #fdf1ec;  --hw-mid: #e8a080;
+    --sw:       #1e3a8a;  --sw-light: #eff3fc;  --sw-mid: #7b9fd4;
+    --so:       #2d6a4f;  --so-light: #eef6f1;  --so-mid: #74b898;
+    --re:       #6b3fa0;  --re-light: #f5f0fc;  --re-mid: #b89fd4;
+    --ink: #0d0d0d;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background:#fff; color:var(--ink);
+    font-family:'Barlow', sans-serif;
+    max-width:860px; margin:0 auto; padding:0 0 80px;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    padding:28px 36px 14px;
+    border-bottom:3px solid var(--ink);
+  }
+  .masthead-label {
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px; letter-spacing:3px; text-transform:uppercase; color:#999; margin-bottom:10px;
+  }
+  .masthead h1 {
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:900; font-size:clamp(42px,9vw,72px); line-height:0.92;
+    letter-spacing:-0.5px; color:var(--ink);
+  }
+  .masthead h1 em { font-style:normal; font-weight:700; }
+  .slogan {
+    font-family:'Barlow',sans-serif; font-weight:400; font-size:15px; color:#666;
+    margin-top:12px; line-height:1.5;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display:flex; border-bottom:2px solid var(--ink);
+    background:#f5f5f5; position:sticky; top:0; z-index:100;
+  }
+  .tab-btn {
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px; letter-spacing:2px; text-transform:uppercase;
+    padding:9px 18px; background:#f5f5f5; border:none; cursor:pointer;
+    color:#999; border-bottom:3px solid transparent; margin-bottom:-2px;
+    transition:all 0.15s; flex:1; text-align:center;
+  }
+  .tab-btn:hover { color:var(--ink); background:#ebebeb; }
+  .tab-btn.active { background:#fff; color:var(--ink); border-bottom-color:var(--ink); font-weight:700; }
+
+  /* ── BACKUP BAR ── */
+  .backup-bar {
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:10px 36px; background:#fafafa; border-top:1px solid #ebebeb; margin-top:40px;
+  }
+  .backup-label { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:#bbb; }
+  .backup-btn {
+    font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:1px; text-transform:uppercase;
+    padding:5px 12px; border-radius:3px; cursor:pointer; transition:all 0.15s;
+  }
+  .backup-btn.exp { background:#fff; color:var(--ink); border:1.5px solid var(--ink); }
+  .backup-btn.exp:hover { background:var(--ink); color:#fff; }
+  .backup-btn.imp { background:#fff; color:#888; border:1.5px solid #ddd; }
+  .backup-btn.imp:hover { border-color:var(--ink); color:var(--ink); }
+  .backup-btn.rst { background:#fff; color:#c33; border:1.5px solid #fcc; }
+  .backup-btn.rst:hover { background:#fff5f5; border-color:#c33; }
+  .backup-status { font-family:'IBM Plex Mono',monospace; font-size:9px; color:#bbb; margin-left:auto; }
+  .backup-status.ok { color:var(--so); }
+  .backup-status.err { color:var(--hw); }
+
+  /* ── TAB CONTENT ── */
+  .tab-content { display:none; padding:22px 36px 0; }
+  .tab-content.active { display:block; }
+
+  /* ── LEGEND PILLS ── */
+  .legend {
+    display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px;
+  }
+  .pill {
+    display:flex; align-items:center; gap:6px;
+    padding:6px 12px; border-radius:20px; border:1.5px solid transparent;
+    font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:1.5px; text-transform:uppercase;
+  }
+  .pill-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .pill.hw { background:var(--hw-light); border-color:var(--hw-mid); color:var(--hw); }
+  .pill.sw { background:var(--sw-light); border-color:var(--sw-mid); color:var(--sw); }
+  .pill.so { background:var(--so-light); border-color:var(--so-mid); color:var(--so); }
+  .pill.re { background:var(--re-light); border-color:var(--re-mid); color:var(--re); }
+  .pill.hw .pill-dot { background:var(--hw); }
+  .pill.sw .pill-dot { background:var(--sw); }
+  .pill.so .pill-dot { background:var(--so); }
+  .pill.re .pill-dot { background:var(--re); }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px; letter-spacing:3px; text-transform:uppercase; color:#aaa;
+    margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #eee;
+  }
+
+  /* ── CORE ROUTINE TABLE ── */
+  .routine-table { width:100%; border-collapse:collapse; margin-bottom:24px; }
+
+  .routine-table tr { border-bottom:1px solid #f0f0f0; }
+  .routine-table tr:last-child { border-bottom:none; }
+  .routine-table tr:hover td { background:#fafafa; }
+
+  .routine-table td { padding:7px 8px; vertical-align:top; }
+
+  .rt-time {
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800; font-size:18px; color:var(--ink);
+    white-space:nowrap; width:72px; letter-spacing:0.5px;
+  }
+
+  .rt-bar {
+    width:4px; padding:0 2px;
+  }
+  .rt-bar-inner {
+    width:3px; height:100%; min-height:20px; border-radius:2px; margin:2px auto 0;
+  }
+  .rt-bar-inner.hw { background:var(--hw); }
+  .rt-bar-inner.sw { background:var(--sw); }
+  .rt-bar-inner.so { background:var(--so); }
+  .rt-bar-inner.re { background:var(--re); }
+
+  .rt-text { font-family:'Barlow',sans-serif; font-weight:700; font-size:13.5px; line-height:1.5; padding-left:6px; text-transform:uppercase; letter-spacing:0.3px; }
+  tr.hw .rt-text { color:var(--hw); }
+  tr.sw .rt-text { color:var(--sw); }
+  tr.so .rt-text { color:var(--so); }
+  tr.re .rt-text { color:var(--re); }
+  .rt-text .caps { font-family:'Barlow',sans-serif; font-weight:800; text-transform:uppercase; font-size:11.5px; letter-spacing:0.5px; }
+  .rt-text .note {
+    font-family:'Barlow',sans-serif; font-weight:400;
+    font-size:12px; color:#888; display:block; margin-top:3px;
+    text-transform:none; letter-spacing:0;
+  }
+
+  /* ── WEEKLY GRID ── */
+  .week-grid {
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap:8px;
+    margin-bottom:48px;
+  }
+
+  .day-card {
+    border-radius:6px; overflow:hidden;
+    border:1.5px solid #e8e8e8;
+  }
+
+  .day-card-head {
+    padding:8px 10px 6px;
+    text-align:center;
+  }
+  .day-card.hw .day-card-head { background:var(--hw); }
+  .day-card.sw .day-card-head { background:var(--sw); }
+  .day-card.so .day-card-head { background:var(--so); }
+  .day-card.re .day-card-head { background:var(--re); }
+
+  .day-name {
+    font-family:'Barlow',sans-serif;
+    font-weight:800; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    color:#fff;
+  }
+  .day-focus-label {
+    font-family:'IBM Plex Mono',monospace;
+    font-size:8px; letter-spacing:1px; text-transform:uppercase;
+    color:rgba(255,255,255,0.7); margin-top:2px;
+  }
+
+  .day-card-body {
+    padding:10px; background:#fff;
+  }
+
+  .day-task {
+    font-size:12px; color:var(--ink); line-height:1.55;
+    margin-bottom:6px; padding-left:10px; position:relative;
+  }
+  .day-task::before {
+    content:''; position:absolute; left:0; top:7px;
+    width:4px; height:4px; border-radius:50%;
+  }
+  .day-card.hw .day-task::before { background:var(--hw); }
+  .day-card.sw .day-task::before { background:var(--sw); }
+  .day-card.so .day-task::before { background:var(--so); }
+  .day-card.re .day-task::before { background:var(--re); }
+  .day-task:last-child { margin-bottom:0; }
+
+  /* ── CHECKLIST TAB ── */
+  .daily-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:14px; padding-bottom:10px; border-bottom:2px solid var(--ink);
+    flex-wrap:wrap; gap:10px;
+  }
+  .daily-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:26px; letter-spacing:1px; text-transform:uppercase; }
+
+  .date-row { display:flex; align-items:center; gap:8px; }
+  .date-label { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#aaa; }
+
+  #daily-date-input {
+    font-family:'IBM Plex Mono',monospace; font-size:11px;
+    padding:6px 10px; border:1.5px solid var(--ink); border-radius:3px; background:#fff; color:var(--ink);
+  }
+
+  .save-btn {
+    font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+    padding:7px 16px; background:var(--ink); color:#fff; border:none; border-radius:3px; cursor:pointer;
+  }
+  .save-btn:hover { background:#333; }
+
+  /* Progress bars */
+  .progress-row {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:18px;
+  }
+  .prog-block { padding:9px 12px; border-radius:4px; border:1.5px solid #eee; }
+  .prog-block.hw { background:var(--hw-light); border-color:var(--hw-mid); }
+  .prog-block.sw { background:var(--sw-light); border-color:var(--sw-mid); }
+  .prog-block.so { background:var(--so-light); border-color:var(--so-mid); }
+  .prog-block.all { background:#f7f7f7; border-color:#ddd; }
+
+  .prog-label { font-family:'IBM Plex Mono',monospace; font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px; }
+  .prog-block.hw .prog-label { color:var(--hw); }
+  .prog-block.sw .prog-label { color:var(--sw); }
+  .prog-block.so .prog-label { color:var(--so); }
+  .prog-block.all .prog-label { color:#888; }
+
+  .prog-val { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:24px; line-height:1; letter-spacing:0.5px; }
+  .prog-block.hw .prog-val { color:var(--hw); }
+  .prog-block.sw .prog-val { color:var(--sw); }
+  .prog-block.so .prog-val { color:var(--so); }
+  .prog-block.all .prog-val { color:var(--ink); }
+
+  .prog-bar-wrap { height:4px; background:#e0e0e0; border-radius:2px; margin-top:7px; overflow:hidden; }
+  .prog-bar-fill { height:100%; border-radius:2px; transition:width 0.3s ease; }
+  .prog-block.hw .prog-bar-fill { background:var(--hw); }
+  .prog-block.sw .prog-bar-fill { background:var(--sw); }
+  .prog-block.so .prog-bar-fill { background:var(--so); }
+  .prog-block.all .prog-bar-fill { background:var(--ink); }
+
+  /* Day focus badge */
+  .day-badge {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:5px 12px; border-radius:20px;
+    font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:1.5px; text-transform:uppercase;
+    margin-bottom:20px;
+  }
+  .day-badge.hw { background:var(--hw-light); color:var(--hw); border:1.5px solid var(--hw-mid); }
+  .day-badge.sw { background:var(--sw-light); color:var(--sw); border:1.5px solid var(--sw-mid); }
+  .day-badge.so { background:var(--so-light); color:var(--so); border:1.5px solid var(--so-mid); }
+  .day-badge.re { background:var(--re-light); color:var(--re); border:1.5px solid var(--re-mid); }
+
+  /* Check sections */
+  .check-section { margin-bottom:14px; }
+  .check-section-head {
+    font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:2.5px; text-transform:uppercase;
+    padding:7px 10px; margin-bottom:6px; border-radius:3px;
+  }
+  .check-section.core .check-section-head { background:#f5f5f5; color:#888; }
+  .check-section.hw .check-section-head { background:var(--hw-light); color:var(--hw); }
+  .check-section.sw .check-section-head { background:var(--sw-light); color:var(--sw); }
+  .check-section.so .check-section-head { background:var(--so-light); color:var(--so); }
+  .check-section.re .check-section-head { background:var(--re-light); color:var(--re); }
+
+  .check-row {
+    display:flex; align-items:flex-start; gap:11px;
+    padding:7px 10px; border-bottom:1px solid #f5f5f5;
+    cursor:pointer; border-radius:3px; transition:background 0.1s;
+  }
+  .check-row:hover { background:#fafafa; }
+  .check-row.checked .check-label { text-decoration:line-through; color:#ccc; }
+
+  .check-box {
+    width:17px; height:17px; flex-shrink:0;
+    border:2px solid #d0d0d0; border-radius:3px;
+    display:flex; align-items:center; justify-content:center; margin-top:1px;
+    transition:all 0.15s;
+  }
+  .check-row.core-item.checked .check-box { background:#555; border-color:#555; }
+  .check-row.hw-item.checked .check-box  { background:var(--hw); border-color:var(--hw); }
+  .check-row.sw-item.checked .check-box  { background:var(--sw); border-color:var(--sw); }
+  .check-row.so-item.checked .check-box  { background:var(--so); border-color:var(--so); }
+  .check-row.re-item.checked .check-box  { background:var(--re); border-color:var(--re); }
+  .check-box svg { display:none; }
+  .check-row.checked .check-box svg { display:block; }
+
+  .check-label-wrap { flex:1; }
+  .check-time { font-family:'IBM Plex Mono',monospace; font-size:9px; color:#ccc; margin-bottom:2px; letter-spacing:1px; }
+  .check-label { font-family:'Barlow',sans-serif; font-weight:700; font-size:13.5px; color:var(--ink); line-height:1.4; text-transform:uppercase; letter-spacing:0.3px; }
+
+  .check-note {
+    width:100%; margin-top:7px; padding:6px 9px;
+    font-family:'Barlow',sans-serif; font-weight:400; font-size:13px;
+    border:1px solid #eee; border-radius:3px; resize:none; color:#555;
+    background:#fdfdfd; display:none; line-height:1.5;
+  }
+  .check-note:focus { outline:none; border-color:#ccc; }
+  .check-row.checked .check-note { display:block; }
+
+  /* ── STATS TAB ── */
+  .stats-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:10px; padding-bottom:8px; border-bottom:2px solid var(--ink);
+    flex-wrap:wrap; gap:10px;
+  }
+  .stats-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:26px; letter-spacing:1px; text-transform:uppercase; }
+
+  .week-nav { display:flex; align-items:center; gap:8px; }
+  .week-nav-btn {
+    font-family:'IBM Plex Mono',monospace; font-size:13px;
+    padding:5px 12px; border:1.5px solid var(--ink); border-radius:3px;
+    background:none; cursor:pointer; color:var(--ink);
+  }
+  .week-nav-btn:hover { background:#f5f5f5; }
+  .week-label { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:1px; color:#777; min-width:150px; text-align:center; }
+
+  .overview-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:0; padding-bottom:10px; border-bottom:1px solid #e8e8e8; }
+  .ov-card { padding:8px 10px; border:1.5px solid #eee; border-radius:4px; text-align:center; }
+  .ov-card.total { border-color:var(--ink); }
+  .ov-val { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:34px; line-height:1; letter-spacing:0.5px; }
+  .ov-card.hw .ov-val { color:var(--hw); }
+  .ov-card.sw .ov-val { color:var(--sw); }
+  .ov-card.so .ov-val { color:var(--so); }
+  .ov-card.total .ov-val { color:var(--ink); }
+  .ov-label { font-family:'IBM Plex Mono',monospace; font-size:8.5px; letter-spacing:2px; text-transform:uppercase; color:#aaa; margin-top:5px; }
+  .ov-card.hw .ov-label { color:var(--hw); }
+  .ov-card.sw .ov-label { color:var(--sw); }
+  .ov-card.so .ov-label { color:var(--so); }
+
+  .chart-wrap { margin-bottom:0; padding:8px 0 10px; }
+  .chart-label { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:#aaa; margin-bottom:4px; padding-bottom:6px; border-bottom:2px solid var(--ink); }
+  .bar-chart { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; }
+  .bar-day { display:flex; flex-direction:column; align-items:center; gap:0; }
+  .bar-stack { width:100%; display:flex; flex-direction:column-reverse; gap:1px; border-radius:3px 3px 0 0; overflow:hidden; }
+  .bar-seg { width:100%; }
+  .bar-seg.hw { background:var(--hw); }
+  .bar-seg.sw { background:var(--sw); }
+  .bar-seg.so { background:var(--so); }
+  .bar-day-label { font-family:'IBM Plex Mono',monospace; font-size:7.5px; letter-spacing:0.5px; text-transform:uppercase; color:#aaa; line-height:1; margin-top:0; }
+  .bar-day-header { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; width:100%; }
+  .bar-day-header-cell { font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:0.5px; text-transform:uppercase; color:#aaa; text-align:center; line-height:1; padding:2px 0; }
+  .bar-day-header-cell.is-today { color:var(--ink); font-weight:700; }
+  .bar-day-pct { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:10px; color:var(--ink); line-height:1; }
+  .bar-day.is-today .bar-day-label { color:var(--ink); font-weight:700; }
+
+  .stats-bottom { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:10px; border-top:2px solid var(--ink); padding-top:10px; }
+  .sb-title { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:#aaa; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #eee; }
+  .cat-table { width:100%; border-collapse:collapse; }
+  .cat-table th { font-family:'IBM Plex Mono',monospace; font-size:8.5px; letter-spacing:1px; text-transform:uppercase; color:#ccc; padding:5px 0; text-align:left; border-bottom:1px solid #eee; }
+  .cat-table td { font-family:'Barlow',sans-serif; padding:8px 0; border-bottom:1px solid #f8f8f8; font-size:13px; }
+  .cat-dot { width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:6px; vertical-align:middle; }
+  .mini-bar { height:5px; background:#f0f0f0; border-radius:3px; overflow:hidden; margin-top:3px; }
+  .mini-bar-fill { height:100%; border-radius:3px; }
+
+  .streak-row { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f8f8f8; }
+  .streak-label { font-family:'Barlow',sans-serif; font-size:13px; color:var(--ink); }
+  .streak-val { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:18px; letter-spacing:0.5px; }
+  .streak-val.hw { color:var(--hw); }
+  .streak-val.sw { color:var(--sw); }
+  .streak-val.so { color:var(--so); }
+
+  /* Modal */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.4); align-items:center; justify-content:center; z-index:1000; display:none; }
+  .modal-overlay.open { display:flex; }
+  .modal-box { background:#fff; border:2px solid var(--ink); border-radius:6px; padding:26px; max-width:440px; width:90%; }
+  .modal-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:20px; letter-spacing:0.5px; text-transform:uppercase; margin-bottom:8px; }
+  .modal-desc { font-family:'Barlow',sans-serif; font-weight:400; font-size:13.5px; color:#666; margin-bottom:16px; line-height:1.5; }
+  .modal-ta { width:100%; height:120px; padding:9px; font-family:'IBM Plex Mono',monospace; font-size:11px; border:1.5px solid #ccc; border-radius:3px; resize:vertical; line-height:1.5; }
+  .modal-ta:focus { outline:none; border-color:var(--ink); }
+  .modal-actions { display:flex; gap:8px; margin-top:12px; }
+  .modal-btn { font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:1px; text-transform:uppercase; padding:8px 16px; border-radius:3px; cursor:pointer; border:1.5px solid var(--ink); }
+  .modal-btn.confirm { background:var(--ink); color:#fff; }
+  .modal-btn.cancel { background:#fff; color:var(--ink); }
+  .modal-btn.cancel:hover { background:#f5f5f5; }
+
+  /* ── SINGLE DAY VARIATION CARD ── */
+  .var-card {
+    border-radius:6px; overflow:hidden;
+    border:1.5px solid #e0e0e0;
+    max-width:520px;
+  }
+  /* Card body: category light background */
+  .var-card-body { padding:12px 18px; }
+  .var-card.hw .var-card-body { background:var(--hw-light); border-color:var(--hw-mid); }
+  .var-card.sw .var-card-body { background:var(--sw-light); border-color:var(--sw-mid); }
+  .var-card.so .var-card-body { background:var(--so-light); border-color:var(--so-mid); }
+  .var-card.re .var-card-body { background:var(--re-light); border-color:var(--re-mid); }
+
+  .var-card.hw { border-color:var(--hw-mid); }
+  .var-card.sw { border-color:var(--sw-mid); }
+  .var-card.so { border-color:var(--so-mid); }
+  .var-card.re { border-color:var(--re-mid); }
+
+  .var-task {
+    font-family:'Barlow',sans-serif;
+    font-weight:700; font-size:13.5px; color:var(--ink); line-height:1.65; text-transform:uppercase; letter-spacing:0.3px;
+    padding:7px 0; border-bottom:1px solid rgba(0,0,0,0.06);
+    display:flex; align-items:center; gap:10px;
+  }
+  .var-task:last-child { border-bottom:none; }
+  .var-task-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  .var-card.hw .var-task-dot { background:var(--hw); }
+  .var-card.sw .var-task-dot { background:var(--sw); }
+  .var-card.so .var-task-dot { background:var(--so); }
+  .var-card.re .var-task-dot { background:var(--re); }
+
+  @media(max-width:620px){
+    .masthead,.tab-content,.backup-bar,footer { padding-left:18px; padding-right:18px; }
+    .tab-btn { padding:11px 12px; font-size:8.5px; }
+    .progress-row,.overview-grid { grid-template-columns:repeat(2,1fr); }
+    .stats-bottom { grid-template-columns:1fr; }
+
+    .var-day-name { font-size:34px; }
+  }
+
+  /* ── MONTHLY STATS ── */
+  .month-nav { display:flex; align-items:center; gap:8px; }
+  .month-nav-btn {
+    font-family:'IBM Plex Mono',monospace; font-size:13px;
+    padding:5px 12px; border:1.5px solid var(--ink); border-radius:3px;
+    background:none; cursor:pointer; color:var(--ink);
+  }
+  .month-nav-btn:hover { background:#f5f5f5; }
+  .month-label { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#777; min-width:130px; text-align:center; }
+
+  /* Calendar heatmap */
+  .cal-grid {
+    display:grid; grid-template-columns:repeat(7,1fr);
+    gap:5px; margin-bottom:36px;
+  }
+  .cal-day-label {
+    font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:1px;
+    text-transform:uppercase; color:#bbb; text-align:center; padding-bottom:4px;
+  }
+  .cal-cell {
+    aspect-ratio:1; border-radius:4px; background:#f5f5f5;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-size:9px; color:#ccc;
+    cursor:default; position:relative; transition:transform 0.1s;
+  }
+  .cal-cell:hover { transform:scale(1.12); z-index:2; }
+  .cal-cell.empty { background:transparent; }
+  .cal-cell.today { outline:2px solid var(--ink); outline-offset:1px; }
+  .cal-cell.has-data { color:#fff; }
+  /* Intensity based on % */
+  .cal-cell.p1  { background:#e8e8e8; color:#aaa; }
+  .cal-cell.p2  { background:#c8dfc8; color:#2d6a4f; }
+  .cal-cell.p3  { background:#74b898; color:#fff; }
+  .cal-cell.p4  { background:#2d6a4f; color:#fff; }
+  .cal-cell.p5  { background:#1a4a33; color:#fff; }
+
+  /* Monthly overview cards */
+  .month-overview {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px;
+  }
+
+  /* Trend sparkline area */
+  .spark-wrap { margin-bottom:20px; }
+  .spark-title { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:#aaa; margin-bottom:12px; }
+  .spark-chart { display:flex; align-items:flex-end; gap:3px; height:80px; }
+  .spark-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; height:100%; justify-content:flex-end; }
+  .spark-bar { width:100%; border-radius:2px 2px 0 0; min-height:2px; }
+  .spark-bar.hw { background:var(--hw); }
+  .spark-bar.sw { background:var(--sw); }
+  .spark-bar.so { background:var(--so); }
+  .spark-lbl { font-family:'IBM Plex Mono',monospace; font-size:8px; color:#bbb; }
+
+  /* Best/worst row */
+  .month-detail { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .md-title { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:#aaa; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #eee; }
+  .md-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f8f8f8; }
+  .md-label { font-family:'Barlow',sans-serif; font-size:13px; color:var(--ink); }
+  .md-val { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:18px; letter-spacing:0.5px; }
+  .md-val.hw { color:var(--hw); } .md-val.sw { color:var(--sw); } .md-val.so { color:var(--so); }
+
+  /* Tooltip */
+  .cal-cell .cal-tip {
+    display:none; position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
+    background:var(--ink); color:#fff; font-family:'IBM Plex Mono',monospace;
+    font-size:9px; white-space:nowrap; padding:4px 8px; border-radius:3px; z-index:10;
+    pointer-events:none;
+  }
+  .cal-cell:hover .cal-tip { display:block; }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <h1>Rundown Robotik</h1>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('rundown',this)">Jadwal</button>
+  <button class="tab-btn" onclick="switchTab('harian',this)">Laporan Harian</button>
+  <button class="tab-btn" onclick="switchTab('mingguan',this)">Laporan Mingguan</button>
+  <button class="tab-btn" onclick="switchTab('bulanan',this)">Laporan Bulanan</button>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-overlay" id="import-modal">
+  <div class="modal-box">
+    <div class="modal-title">Impor Data</div>
+    <div class="modal-desc">Tempel isi file JSON ekspor. Data digabung — hari yang sama akan ditimpa.</div>
+    <textarea class="modal-ta" id="import-ta" placeholder='{"2025-03-01": {...}}'></textarea>
+    <div class="modal-actions">
+      <button class="modal-btn confirm" onclick="confirmImport()">Impor</button>
+      <button class="modal-btn cancel" onclick="closeModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!--           TAB 1: JADWAL            -->
+<!-- ═══════════════════════════════════ -->
+<div id="tab-rundown" class="tab-content active">
+
+  <!-- Day header above table — rendered by JS -->
+  <div id="rundown-day-header" style="margin-bottom:14px;padding:14px 16px;border-radius:6px;background:#f0f0f0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+    <div id="rdh-dayname" style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:48px;line-height:1;letter-spacing:1px;text-transform:uppercase;color:#333;">JUMAT</div>
+    <div style="border-left:2px solid #ddd;padding-left:14px;">
+      <div id="rdh-date" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#888;margin-bottom:6px;">6 Maret 2026</div>
+      <div id="rdh-focus" style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:4px 12px;border-radius:10px;display:inline-block;background:#eee;color:#888;">Sosial</div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+      <button onclick="rdhNav(-1)" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;padding:6px 18px;border:1.5px solid #ccc;border-radius:3px;background:#fff;cursor:pointer;color:#333;">←</button>
+      <button onclick="rdhNav(1)"  style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;padding:6px 18px;border:1.5px solid #ccc;border-radius:3px;background:#fff;cursor:pointer;color:#333;">→</button>
+    </div>
+  </div>
+
+  <table class="routine-table">
+    <tr class="hw">
+      <td class="rt-time">04:00</td>
+      <td class="rt-bar"><div class="rt-bar-inner hw"></div></td>
+      <td class="rt-text">
+        Sahur + <span class="caps">Vitamin B-Complex & D3 IPI</span>
+        <span class="note">Minum min. 2 gelas air putih.</span>
+      </td>
+    </tr>
+    <tr class="so">
+      <td class="rt-time">05:00</td>
+      <td class="rt-bar"><div class="rt-bar-inner so"></div></td>
+      <td class="rt-text">
+        SHALAT SUBUH + BASUH MUKA AIR DINGIN
+        <span class="note">Dilarang buka HP sampai jam 07:00.</span>
+      </td>
+    </tr>
+    <tr class="hw">
+      <td class="rt-time">07:00</td>
+      <td class="rt-bar"><div class="rt-bar-inner hw"></div></td>
+      <td class="rt-text">
+        BUKA JENDELA / KE TERAS — 15 MENIT CAHAYA PAGI
+        <span class="note">Menstabilkan ritme sirkadian.</span>
+      </td>
+    </tr>
+    <tr class="sw">
+      <td class="rt-time">08:30</td>
+      <td class="rt-bar"><div class="rt-bar-inner sw"></div></td>
+      <td class="rt-text">
+        SESI TESIS — MINIMAL 15 MENIT
+        <span class="note">Buka file dulu, pikirkan selesai belakangan.</span>
+      </td>
+    </tr>
+    <tr class="re">
+      <td class="rt-time">16:30</td>
+      <td class="rt-bar"><div class="rt-bar-inner re"></div></td>
+      <td class="rt-text">
+        JALAN KAKI DI LUAR RUMAH — 10 MENIT
+        <span class="note">Tanpa HP. Wajib keluar kamar.</span>
+      </td>
+    </tr>
+    <tr class="hw">
+      <td class="rt-time">18:15</td>
+      <td class="rt-bar"><div class="rt-bar-inner hw"></div></td>
+      <td class="rt-text">
+        BERBUKA + LANGSUNG CUCI PIRING (BERDIRI)
+        <span class="note">Dilarang rebahan kurang dari 30 menit setelah makan.</span>
+      </td>
+    </tr>
+    <tr class="hw">
+      <td class="rt-time">21:00</td>
+      <td class="rt-bar"><div class="rt-bar-inner hw"></div></td>
+      <td class="rt-text">
+        TIDUR — HARD STOP
+        <span class="note">Tidak ada gadget di kasur.</span>
+      </td>
+    </tr>
+  </table>
+
+  <!-- Single-day variation card -->
+  <div id="var-card-wrap" style="margin-top:18px"></div>
+
+  <!-- Legend at bottom -->
+  <div class="legend" style="margin-top:22px">
+    <div class="pill hw"><div class="pill-dot"></div>Hardware</div>
+    <div class="pill sw"><div class="pill-dot"></div>Software</div>
+    <div class="pill so"><div class="pill-dot"></div>Sosial</div>
+    <div class="pill re"><div class="pill-dot"></div>Grounding / Recharge</div>
+  </div>
+
+</div><!-- /tab-rundown -->
+
+
+<!-- ═══════════════════════════════════ -->
+<!--         TAB 2: HARIAN              -->
+<!-- ═══════════════════════════════════ -->
+<div id="tab-harian" class="tab-content">
+
+  <div class="daily-header">
+    <div class="daily-title">Laporan Harian</div>
+    <div class="date-row">
+      <span class="date-label">Tanggal</span>
+      <input type="date" id="daily-date-input" onchange="loadDay()">
+      <button class="save-btn" onclick="saveDay()">Simpan</button>
+    </div>
+  </div>
+
+  <!-- Day focus badge -->
+  <div id="day-badge-wrap"></div>
+
+  <!-- Progress -->
+  <div class="progress-row">
+    <div class="prog-block hw"><div class="prog-label">Hardware</div><div class="prog-val" id="hw-val">0/3</div><div class="prog-bar-wrap"><div class="prog-bar-fill" id="hw-bar" style="width:0%"></div></div></div>
+    <div class="prog-block sw"><div class="prog-label">Software</div><div class="prog-val" id="sw-val">0/1</div><div class="prog-bar-wrap"><div class="prog-bar-fill" id="sw-bar" style="width:0%"></div></div></div>
+    <div class="prog-block so"><div class="prog-label">Sosial</div><div class="prog-val" id="so-val">0/1</div><div class="prog-bar-wrap"><div class="prog-bar-fill" id="so-bar" style="width:0%"></div></div></div>
+    <div class="prog-block all"><div class="prog-label">Total</div><div class="prog-val" id="all-val">0/7</div><div class="prog-bar-wrap"><div class="prog-bar-fill" id="all-bar" style="width:0%"></div></div></div>
+  </div>
+
+  <!-- CORE checklist -->
+  <div class="check-section core">
+    <div class="check-section-head">Rutinitas Inti — Setiap Hari</div>
+
+    <div class="check-row core-item" data-cat="core" data-id="c1" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="check-label-wrap"><div class="check-time">04:00</div><div class="check-label">Sahur + Vitamin B-Complex & D3 IPI</div>
+        <textarea class="check-note" placeholder="Catatan..." rows="1" onclick="event.stopPropagation()"></textarea></div>
+    </div>
+    <div class="check-row core-item" data-cat="core" data-id="c2" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="check-label-wrap"><div class="check-time">05:00</div><div class="check-label">SHALAT SUBUH + BASUH MUKA AIR DINGIN</div>
+        <textarea class="check-note" placeholder="Catatan..." rows="1" onclick="event.stopPropagation()"></textarea></div>
+    </div>
+    <div class="check-row core-item" data-cat="core" data-id="c3" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="check-label-wrap"><div class="check-time">07:00</div><div class="check-label">BUKA JENDELA / TERAS — 15 MENIT CAHAYA PAGI</div>
+        <textarea class="check-note" placeholder="Catatan..." rows="1" onclick="event.stopPropagation()"></textarea></div>
+    </div>
+    <div class="check-row core-item" data-cat="core" data-id="c4" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="check-label-wrap"><div class="check-time">16:30</div><div class="check-label">JALAN KAKI DI LUAR RUMAH 10 MENIT (TANPA HP)</div>
+        <textarea class="check-note" placeholder="Catatan..." rows="1" onclick="event.stopPropagation()"></textarea></div>
+    </div>
+    <div class="check-row core-item" data-cat="core" data-id="c5" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="check-label-wrap"><div class="check-time">18:15</div><div class="check-label">BERBUKA + CUCI PIRING LANGSUNG (TIDAK REBAHAN 30 MNT)</div>
+        <textarea class="check-note" placeholder="Catatan..." rows="1" onclick="event.stopPropagation()"></textarea></div>
+    </div>
+    <div class="check-row core-item" data-cat="core" data-id="c6" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="check-label-wrap"><div class="check-time">08:30</div><div class="check-label">SESI TESIS MINIMAL 15 MENIT</div>
+        <textarea class="check-note" placeholder="Catatan..." rows="1" onclick="event.stopPropagation()"></textarea></div>
+    </div>
+    <div class="check-row core-item" data-cat="core" data-id="c7" onclick="toggle(this)">
+      <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="check-label-wrap"><div class="check-time">21:00</div><div class="check-label">TIDUR — TANPA GADGET DI KASUR</div>
+        <textarea class="check-note" placeholder="Catatan..." rows="1" onclick="event.stopPropagation()"></textarea></div>
+    </div>
+  </div>
+
+  <!-- DAILY VARIATION checklist (rendered by JS) -->
+  <div id="daily-variation"></div>
+
+</div><!-- /tab-harian -->
+
+
+<!-- ═══════════════════════════════════ -->
+<!--        TAB 3: MINGGUAN             -->
+<!-- ═══════════════════════════════════ -->
+<div id="tab-mingguan" class="tab-content">
+
+  <div class="stats-header">
+    <div class="stats-title">Statistik Mingguan</div>
+    <div>
+      <div class="week-nav">
+        <button class="week-nav-btn" onclick="changeWeek(-1)">←</button>
+        <div class="week-label" id="week-label">—</div>
+        <button class="week-nav-btn" onclick="changeWeek(1)">→</button>
+      </div>
+      <div class="bar-day-header" id="bar-day-header" style="margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <div class="overview-grid">
+    <div class="ov-card hw"><div class="ov-val" id="ov-hw">—</div><div class="ov-label">Hardware avg</div></div>
+    <div class="ov-card sw"><div class="ov-val" id="ov-sw">—</div><div class="ov-label">Software avg</div></div>
+    <div class="ov-card so"><div class="ov-val" id="ov-so">—</div><div class="ov-label">Sosial avg</div></div>
+    <div class="ov-card total"><div class="ov-val" id="ov-total">—</div><div class="ov-label">Total minggu</div></div>
+  </div>
+
+  <div class="stats-bottom">
+    <div>
+      <div class="sb-title">Per Kategori — Minggu Ini</div>
+      <table class="cat-table">
+        <thead><tr><th>Kategori</th><th>Selesai</th><th>Total</th><th>%</th></tr></thead>
+        <tbody id="cat-tbody"></tbody>
+      </table>
+    </div>
+    <div>
+      <div class="sb-title">Ringkasan</div>
+      <div class="streak-row"><span class="streak-label">Hari aktif</span><span class="streak-val" id="st-active">—</span></div>
+      <div class="streak-row"><span class="streak-label">Streak inti terbaik</span><span class="streak-val" id="st-core">—</span></div>
+      <div class="streak-row"><span class="streak-label">Hari terbaik</span><span class="streak-val" style="font-size:13px" id="st-best">—</span></div>
+    </div>
+  </div>
+
+</div><!-- /tab-mingguan -->
+
+
+<!-- ═══════════════════════════════════ -->
+<!--        TAB 4: BULANAN              -->
+<!-- ═══════════════════════════════════ -->
+<div id="tab-bulanan" class="tab-content">
+
+  <div class="stats-header">
+    <div class="stats-title">Statistik Bulanan</div>
+    <div class="month-nav">
+      <button class="month-nav-btn" onclick="changeMonth(-1)">←</button>
+      <div class="month-label" id="month-label">—</div>
+      <button class="month-nav-btn" onclick="changeMonth(1)">→</button>
+    </div>
+  </div>
+
+  <!-- Overview cards -->
+  <div class="month-overview">
+    <div class="ov-card hw"><div class="ov-val" id="mov-hw">—</div><div class="ov-label">Hardware avg</div></div>
+    <div class="ov-card sw"><div class="ov-val" id="mov-sw">—</div><div class="ov-label">Software avg</div></div>
+    <div class="ov-card so"><div class="ov-val" id="mov-so">—</div><div class="ov-label">Sosial avg</div></div>
+    <div class="ov-card total"><div class="ov-val" id="mov-total">—</div><div class="ov-label">Total bulan ini</div></div>
+  </div>
+
+  <!-- Heatmap calendar -->
+  <div class="spark-wrap">
+    <div class="spark-title">Kalender Kepatuhan</div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+  <!-- Weekly trend sparkline -->
+  <div class="spark-wrap">
+    <div class="spark-title">Tren Per Minggu</div>
+    <div class="spark-chart" id="spark-chart"></div>
+  </div>
+
+  <!-- Detail -->
+  <div class="month-detail">
+    <div>
+      <div class="md-title">Per Kategori — Bulan Ini</div>
+      <table class="cat-table">
+        <thead><tr><th>Kategori</th><th>Selesai</th><th>Total</th><th>%</th></tr></thead>
+        <tbody id="mcat-tbody"></tbody>
+      </table>
+    </div>
+    <div>
+      <div class="md-title">Ringkasan</div>
+      <div class="md-row"><span class="md-label">Hari tercatat</span><span class="md-val" id="md-active">—</span></div>
+      <div class="md-row"><span class="md-label">Hari penuh (100%)</span><span class="md-val so" id="md-perfect">—</span></div>
+      <div class="md-row"><span class="md-label">Streak terpanjang</span><span class="md-val sw" id="md-streak">—</span></div>
+      <div class="md-row"><span class="md-label">Hari terbaik</span><span class="md-val" id="md-best">—</span></div>
+      <div class="md-row"><span class="md-label">Hari terendah</span><span class="md-val hw" id="md-worst">—</span></div>
+    </div>
+  </div>
+
+</div><!-- /tab-bulanan -->
+
+
+<script>
+// ── CONFIG ──
+const STORE_KEY = 'rr_v2';
+const CORE_IDS  = ['c1','c2','c3','c4','c5','c6','c7'];
+const CORE_MAX  = CORE_IDS.length;
+
+// Daily variation config
+const DAY_VARIANTS = {
+  1: { cat:'hw', label:'Hardware', items:[{id:'v1',text:'MINUM VITAMIN TEPAT WAKTU'},{id:'v2',text:'TIDAK REBAHAN SETELAH MAKAN'}] },
+  2: { cat:'hw', label:'Hardware', items:[{id:'v1',text:'MINUM VITAMIN TEPAT WAKTU'},{id:'v2',text:'TIDAK REBAHAN SETELAH MAKAN'}] },
+  3: { cat:'sw', label:'Software', items:[{id:'v1',text:'CICIL 1–2 PARAGRAF TESIS'},{id:'v2',text:'RAPIKAN FILE DI LAPTOP'}] },
+  4: { cat:'sw', label:'Software', items:[{id:'v1',text:'CICIL 1–2 PARAGRAF TESIS'},{id:'v2',text:'RAPIKAN FILE DI LAPTOP'}] },
+  5: { cat:'so', label:'Sosial',   items:[{id:'v1',text:'SAPA 1–2 ORANG DENGAN KALIMAT PENDEK'},{id:'v2',text:'TANYA KABAR TETANGGA / PENJUAL'}] },
+  6: { cat:'re', label:'Grounding',items:[{id:'v1',text:'BERSIHKAN KAMAR'},{id:'v2',text:'RAPIKAN MEJA KERJA SECARA FISIK'}] },
+  0: { cat:'re', label:'Recharge', items:[{id:'v1',text:'JALAN SANTAI LEBIH LAMA'},{id:'v2',text:'SIAPKAN STOK VITAMIN & KEPERLUAN SENIN'}] },
+};
+
+const DAY_NAMES   = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+// ── STORE ──
+let store = {};
+try { const r = localStorage.getItem(STORE_KEY); if(r) store = JSON.parse(r); } catch(e){}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){} }
+
+// ── TABS ──
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='mingguan') renderStats();
+  if(name==='bulanan') renderMonthly();
+}
+
+// ── DAILY ──
+const todayStr = new Date().toISOString().slice(0,10);
+let curDay = todayStr;
+document.getElementById('daily-date-input').value = todayStr;
+
+function getDow(dateStr){ return new Date(dateStr).getDay(); }
+
+function renderVariation(dateStr){
+  const dow = getDow(dateStr);
+  const v   = DAY_VARIANTS[dow];
+  const d   = store[dateStr] || {};
+  const wrap = document.getElementById('daily-variation');
+
+  // Badge
+  const badge = document.getElementById('day-badge-wrap');
+  badge.innerHTML = `<div class="day-badge ${v.cat}"><div class="pill-dot" style="background:currentColor;opacity:0.5;width:7px;height:7px;border-radius:50%;margin-right:2px"></div>Fokus Hari Ini: ${v.label}</div>`;
+
+  // Section
+  const checkHtml = v.items.map(item => {
+    const info = d['var_'+item.id] || {};
+    const checked = info.checked ? 'checked' : '';
+    return `
+      <div class="check-row ${v.cat}-item ${checked}" data-cat="var" data-id="var_${item.id}" onclick="toggle(this)">
+        <div class="check-box"><svg width="10" height="8" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="check-label-wrap">
+          <div class="check-label">${item.text}</div>
+          <textarea class="check-note" placeholder="Catatan..." rows="1" onclick="event.stopPropagation()">${info.note||''}</textarea>
+        </div>
+      </div>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <div class="check-section ${v.cat}">
+      <div class="check-section-head">Variasi Hari Ini — ${v.label}</div>
+      ${checkHtml}
+    </div>`;
+}
+
+function loadDay(){
+  curDay = document.getElementById('daily-date-input').value;
+  const d = store[curDay] || {};
+
+  CORE_IDS.forEach(id=>{
+    const row = document.querySelector(`[data-id="${id}"]`);
+    if(!row) return;
+    const info = d[id]||{};
+    row.classList.toggle('checked', !!info.checked);
+    const ta = row.querySelector('.check-note');
+    if(ta) ta.value = info.note||'';
+  });
+
+  renderVariation(curDay);
+  updateProgress();
+}
+
+function toggle(row){
+  row.classList.toggle('checked');
+  updateProgress();
+}
+
+function updateProgress(){
+  const d   = {};
+  // read DOM state
+  document.querySelectorAll('.check-row').forEach(row=>{
+    const id = row.dataset.id;
+    if(id) d[id] = row.classList.contains('checked');
+  });
+
+  const cCore = CORE_IDS.filter(id=>d[id]).length;
+  const vIds  = [...document.querySelectorAll('[data-id^="var_"]')].map(r=>r.dataset.id);
+  const cVar  = vIds.filter(id=>d[id]).length;
+  const total = cCore + cVar;
+  const max   = CORE_MAX + vIds.length;
+
+  // Categorise core for progress bars
+  // hw: c1(vitamin), c5(berbuka/berdiri), c7(tidur)
+  // sw: c6(tesis)
+  // so: c2(subuh), c3(cahaya), c4(jalan)
+  const hwIds  = ['c1','c5','c7'];
+  const swIds  = ['c6'];
+  const soIds  = ['c2','c3','c4'];
+  const cHw = hwIds.filter(id=>d[id]).length;
+  const cSw = swIds.filter(id=>d[id]).length;
+  const cSo = soIds.filter(id=>d[id]).length;
+
+  set('hw-val', cHw+'/'+hwIds.length); set('hw-bar', pct(cHw,hwIds.length));
+  set('sw-val', cSw+'/'+swIds.length); set('sw-bar', pct(cSw,swIds.length));
+  set('so-val', cSo+'/'+soIds.length); set('so-bar', pct(cSo,soIds.length));
+  set('all-val', total+'/'+max);        set('all-bar', pct(total,max));
+}
+
+function set(id, val){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(id.endsWith('-bar')) el.style.width = val;
+  else el.textContent = val;
+}
+function pct(a,b){ return b?Math.round(a/b*100)+'%':'0%'; }
+
+function saveDay(){
+  const d = store[curDay] || {};
+  document.querySelectorAll('.check-row').forEach(row=>{
+    const id = row.dataset.id;
+    if(!id) return;
+    const ta = row.querySelector('.check-note');
+    d[id] = { checked: row.classList.contains('checked'), note: ta?ta.value:'' };
+  });
+  store[curDay] = d;
+  save();
+  const btn = document.querySelector('.save-btn');
+  btn.textContent = '✓ Tersimpan'; btn.style.background='#2d6a4f';
+  setTimeout(()=>{ btn.textContent='Simpan'; btn.style.background=''; }, 1800);
+}
+
+loadDay();
+
+// ── STATS ──
+let weekOffset = 0;
+
+function getWeekDates(off){
+  const now = new Date(), dow = now.getDay();
+  const mon = new Date(now); mon.setDate(now.getDate() - dow + 1 + off*7);
+  return Array.from({length:7},(_,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return d.toISOString().slice(0,10); });
+}
+
+function dayStats(date){
+  const d = store[date]; if(!d) return null;
+  const allRows = [...CORE_IDS];
+  // add variant ids for that date's dow
+  const dow = getDow(date);
+  const v = DAY_VARIANTS[dow];
+  v.items.forEach(item=>allRows.push('var_'+item.id));
+
+  const hwIds = ['c1','c5','c7'];
+  const swIds = ['c6'];
+  const soIds = ['c2','c3','c4'];
+
+  const cHw = hwIds.filter(id=>d[id]&&d[id].checked).length;
+  const cSw = swIds.filter(id=>d[id]&&d[id].checked).length;
+  const cSo = soIds.filter(id=>d[id]&&d[id].checked).length;
+  const cAll= allRows.filter(id=>d[id]&&d[id].checked).length;
+  const maxAll = allRows.length;
+
+  return { hw: Math.round(cHw/hwIds.length*100), sw: Math.round(cSw/swIds.length*100),
+           so: Math.round(cSo/soIds.length*100), total: Math.round(cAll/maxAll*100),
+           raw:{hw:cHw,sw:cSw,so:cSo,all:cAll}, maxAll };
+}
+
+function changeWeek(d){ weekOffset+=d; renderStats(); }
+
+function renderStats(){
+  const dates = getWeekDates(weekOffset);
+  const todayS= new Date().toISOString().slice(0,10);
+  const start = new Date(dates[0]), end = new Date(dates[6]);
+  document.getElementById('week-label').textContent =
+    start.getDate()+' '+MONTH_NAMES[start.getMonth()]+' – '+end.getDate()+' '+MONTH_NAMES[end.getMonth()]+' '+end.getFullYear();
+
+  const data = dates.map(d=>({ date:d, stats:dayStats(d) }));
+  const active = data.filter(d=>d.stats);
+
+  const avg = cat => active.length ? Math.round(active.reduce((s,d)=>s+d.stats[cat],0)/active.length) : 0;
+  document.getElementById('ov-hw').textContent    = avg('hw')+'%';
+  document.getElementById('ov-sw').textContent    = avg('sw')+'%';
+  document.getElementById('ov-so').textContent    = avg('so')+'%';
+  document.getElementById('ov-total').textContent = avg('total')+'%';
+
+  // Bar chart
+  const chart = document.getElementById('bar-chart');
+  const dayHeader = document.getElementById('bar-day-header');
+  chart.innerHTML = '';
+  dayHeader.innerHTML = '';
+  data.forEach((d,i)=>{
+    const s = d.stats;
+    const isToday = d.date===todayS;
+    const hw = s ? Math.round(s.hw/100*22) : 0;
+    const sw = s ? Math.round(s.sw/100*22) : 0;
+    const so = s ? Math.round(s.so/100*22) : 0;
+    const dayDate = new Date(d.date);
+    // Day name header cell
+    const hc = document.createElement('div');
+    hc.className = 'bar-day-header-cell'+(isToday?' is-today':'');
+    hc.textContent = DAY_NAMES[dayDate.getDay()];
+    dayHeader.appendChild(hc);
+    // Bar column (no label inside)
+    const el = document.createElement('div');
+    el.className = 'bar-day'+(isToday?' is-today':'');
+    el.innerHTML = `
+      <div class="bar-day-pct">${s?s.total+'%':''}</div>
+      <div class="bar-stack" style="height:${hw+sw+so}px">
+        <div class="bar-seg so" style="height:${so}px"></div>
+        <div class="bar-seg sw" style="height:${sw}px"></div>
+        <div class="bar-seg hw" style="height:${hw}px"></div>
+      </div>`;
+    chart.appendChild(el);
+  });
+
+  // Category table
+  const tHw = active.reduce((s,d)=>s+(d.stats.raw.hw||0),0);
+  const tSw = active.reduce((s,d)=>s+(d.stats.raw.sw||0),0);
+  const tSo = active.reduce((s,d)=>s+(d.stats.raw.so||0),0);
+  const mHw = 3*7, mSw = 1*7, mSo = 3*7;
+  const cats = [
+    {name:'Hardware',color:'var(--hw)',done:tHw,max:mHw},
+    {name:'Software',color:'var(--sw)',done:tSw,max:mSw},
+    {name:'Sosial',  color:'var(--so)',done:tSo,max:mSo},
+  ];
+  document.getElementById('cat-tbody').innerHTML = cats.map(c=>{
+    const p = Math.round(c.done/c.max*100);
+    return `<tr>
+      <td><span class="cat-dot" style="background:${c.color}"></span>${c.name}</td>
+      <td>${c.done}</td><td>${c.max}</td>
+      <td><div class="mini-bar"><div class="mini-bar-fill" style="width:${p}%;background:${c.color}"></div></div>${p}%</td>
+    </tr>`;
+  }).join('');
+
+  // Streak core
+  let best=0,cur=0;
+  dates.forEach(date=>{
+    const d=store[date];
+    const done= d ? CORE_IDS.filter(id=>d[id]&&d[id].checked).length : 0;
+    if(done===CORE_MAX){cur++;best=Math.max(best,cur);}else cur=0;
+  });
+
+  document.getElementById('st-active').textContent = active.length+'/7';
+  document.getElementById('st-core').textContent   = best+' hari';
+  const bestDay = data.filter(d=>d.stats).reduce((b,d)=>!b||d.stats.total>b.stats.total?d:b, null);
+  document.getElementById('st-best').textContent = bestDay
+    ? DAY_NAMES[new Date(bestDay.date).getDay()]+' ('+bestDay.stats.total+'%)'
+    : '—';
+}
+
+renderStats();
+
+// ── EXPORT / IMPORT / RESET ──
+function exportData(){
+  const keys = Object.keys(store).sort();
+  if(!keys.length){ setStatus('Belum ada data.','err'); return; }
+  const blob = new Blob([JSON.stringify(store,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rundown-robotik-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  setStatus('Ekspor berhasil — '+keys.length+' hari.','ok');
+}
+function openModal(){ document.getElementById('import-modal').classList.add('open'); document.getElementById('import-ta').value=''; }
+function closeModal(){ document.getElementById('import-modal').classList.remove('open'); }
+function confirmImport(){
+  const raw = document.getElementById('import-ta').value.trim();
+  if(!raw){ setStatus('Tidak ada data.','err'); closeModal(); return; }
+  try{
+    const p=JSON.parse(raw); let n=0;
+    Object.keys(p).forEach(d=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(d)){ store[d]=p[d]; n++; }});
+    save(); closeModal(); loadDay(); renderStats();
+    setStatus('Impor berhasil — '+n+' hari.','ok');
+  }catch(e){ setStatus('Format JSON tidak valid.','err'); }
+}
+function resetData(){
+  if(!confirm('Hapus semua data? Tidak bisa dibatalkan.')) return;
+  store={}; save(); loadDay(); renderStats();
+  setStatus('Data direset.','err');
+}
+function setStatus(msg,type){
+  const el=document.getElementById('backup-status');
+  el.textContent=msg; el.className='backup-status '+(type||'');
+  setTimeout(()=>{ el.textContent='Tersimpan di browser ini'; el.className='backup-status'; },3500);
+}
+document.getElementById('import-modal').addEventListener('click',e=>{ if(e.target.id==='import-modal') closeModal(); });
+
+// ── VARIATION NAVIGATOR (Tab 1) ──
+const DAY_FULL_NAMES = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const DAY_FULL_MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+// Start from today's day offset within the week (Mon=0..Sun=6)
+const todayDate = new Date();
+let varDayOffset = 0; // 0 = today
+
+function getVarDate(offset) {
+  const d = new Date(todayDate);
+  d.setDate(todayDate.getDate() + offset);
+  return d;
+}
+
+function renderVarCard() {
+  const d   = getVarDate(varDayOffset);
+  const dow = d.getDay();
+  const v   = DAY_VARIANTS[dow];
+  const isToday = varDayOffset === 0;
+
+  // Nav label (unused now but kept for clarity)
+  const navLabel = isToday ? 'Hari ini' : (varDayOffset === 1 ? 'Besok' : varDayOffset === -1 ? 'Kemarin' : DAY_FULL_NAMES[dow]);
+
+  // Date string
+  const dateStr = d.getDate() + ' ' + DAY_FULL_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+
+  // ── Update top day header ──
+  const catColors = { hw: 'var(--hw)', sw: 'var(--sw)', so: 'var(--so)', re: 'var(--re)' };
+  const catBg     = { hw: 'var(--hw-light)', sw: 'var(--sw-light)', so: 'var(--so-light)', re: 'var(--re-light)' };
+  const col = catColors[v.cat];
+  const bg  = catBg[v.cat];
+
+
+  const rdhName  = document.getElementById('rdh-dayname');
+  const rdhDate  = document.getElementById('rdh-date');
+  const rdhFocus = document.getElementById('rdh-focus');
+  const rdhBg = document.getElementById('rdh-bg'); if(rdhBg) rdhBg.style.background = bg;
+  if(rdhName)  { rdhName.textContent = DAY_FULL_NAMES[dow].toUpperCase(); rdhName.style.color = col; }
+  if(rdhDate)  { rdhDate.textContent = (isToday ? 'Hari ini — ' : '') + dateStr; }
+  if(rdhFocus) { rdhFocus.textContent = v.label; rdhFocus.style.background = 'rgba(255,255,255,0.6)'; rdhFocus.style.color = col; rdhFocus.style.border = '1px solid '+col+'66'; }
+
+  // ── Variation card ──
+  const tasks = v.items.map(item =>
+    `<div class="var-task"><div class="var-task-dot"></div>${item.text}</div>`
+  ).join('');
+
+  document.getElementById('var-card-wrap').innerHTML = `
+    <div class="var-card ${v.cat}">
+      <div class="var-card-body" style="padding:16px 20px;">${tasks}</div>
+    </div>`;
+}
+
+function varNav(dir) { varDayOffset += dir; renderVarCard(); }
+function rdhNav(dir) { varDayOffset += dir; renderVarCard(); }
+
+renderVarCard();
+
+// ── MONTHLY STATS ──
+const FULL_MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+let monthOffset = 0;
+
+function getMonthYear(off) {
+  const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + off);
+  return { year: d.getFullYear(), month: d.getMonth() };
+}
+
+function getDaysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function dateStr(y, m, d) {
+  return y + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+}
+
+function changeMonth(dir) { monthOffset += dir; renderMonthly(); }
+
+function renderMonthly() {
+  const { year, month } = getMonthYear(monthOffset);
+  const todayFull = new Date().toISOString().slice(0,10);
+  document.getElementById('month-label').textContent = FULL_MONTHS[month] + ' ' + year;
+
+  const totalDays = getDaysInMonth(year, month);
+  const firstDow  = new Date(year, month, 1).getDay(); // 0=Sun
+
+  // Collect stats for each day
+  const days = [];
+  for (let d = 1; d <= totalDays; d++) {
+    const ds = dateStr(year, month, d);
+    days.push({ date: ds, stats: dayStats(ds), d });
+  }
+
+  const activeDays = days.filter(d => d.stats);
+
+  // Overview averages
+  const avg = cat => activeDays.length
+    ? Math.round(activeDays.reduce((s,d)=>s+d.stats[cat],0)/activeDays.length) : 0;
+  document.getElementById('mov-hw').textContent    = avg('hw')+'%';
+  document.getElementById('mov-sw').textContent    = avg('sw')+'%';
+  document.getElementById('mov-so').textContent    = avg('so')+'%';
+  document.getElementById('mov-total').textContent = avg('total')+'%';
+
+  // ── HEATMAP CALENDAR ──
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  // Day labels
+  ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'cal-day-label'; el.textContent = n;
+    grid.appendChild(el);
+  });
+  // Empty cells before first day
+  for (let i = 0; i < firstDow; i++) {
+    const el = document.createElement('div'); el.className = 'cal-cell empty'; grid.appendChild(el);
+  }
+  // Day cells
+  days.forEach(({ date, stats, d }) => {
+    const el = document.createElement('div');
+    const isToday = date === todayFull;
+    let cls = 'cal-cell';
+    let tip = d + ' ' + FULL_MONTHS[month].slice(0,3);
+    if (stats) {
+      cls += ' has-data';
+      const pct = stats.total;
+      tip += ' — ' + pct + '%';
+      if (pct >= 95) cls += ' p5';
+      else if (pct >= 75) cls += ' p4';
+      else if (pct >= 50) cls += ' p3';
+      else if (pct >= 25) cls += ' p2';
+      else cls += ' p1';
+    }
+    if (isToday) cls += ' today';
+    el.className = cls;
+    el.innerHTML = `<span>${d}</span><span class="cal-tip">${tip}</span>`;
+    grid.appendChild(el);
+  });
+
+  // ── WEEKLY TREND SPARKLINE ──
+  const spark = document.getElementById('spark-chart');
+  spark.innerHTML = '';
+  // Group days into weeks
+  let week = [], weeks = [];
+  let ptr = firstDow;
+  days.forEach((day, i) => {
+    week.push(day);
+    ptr++;
+    if (ptr === 7 || i === days.length - 1) { weeks.push(week); week = []; ptr = 0; }
+  });
+  const maxH = 70;
+  weeks.forEach((wk, wi) => {
+    const wActive = wk.filter(d => d.stats);
+    const wAvg = cat => wActive.length ? Math.round(wActive.reduce((s,d)=>s+d.stats[cat],0)/wActive.length) : 0;
+    const total = wActive.length ? Math.round(wActive.reduce((s,d)=>s+d.stats.total,0)/wActive.length) : 0;
+    const hHw = Math.round(wAvg('hw')/100*maxH/3);
+    const hSw = Math.round(wAvg('sw')/100*maxH/3);
+    const hSo = Math.round(wAvg('so')/100*maxH/3);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'spark-bar-wrap';
+    wrap.innerHTML = `
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ink);font-weight:600">${wActive.length?total+'%':''}</div>
+      <div style="width:100%;display:flex;flex-direction:column;gap:1px;border-radius:2px 2px 0 0;overflow:hidden">
+        <div class="spark-bar so" style="height:${hSo}px"></div>
+        <div class="spark-bar sw" style="height:${hSw}px"></div>
+        <div class="spark-bar hw" style="height:${hHw}px"></div>
+      </div>
+      <div class="spark-lbl">W${wi+1}</div>`;
+    spark.appendChild(wrap);
+  });
+
+  // ── CATEGORY TABLE ──
+  const hwIds=['c1','c5','c7'], swIds=['c6'], soIds=['c2','c3','c4'];
+  const tHw = activeDays.reduce((s,d)=>s+(d.stats.raw.hw||0),0);
+  const tSw = activeDays.reduce((s,d)=>s+(d.stats.raw.sw||0),0);
+  const tSo = activeDays.reduce((s,d)=>s+(d.stats.raw.so||0),0);
+  const mHw=hwIds.length*totalDays, mSw=swIds.length*totalDays, mSo=soIds.length*totalDays;
+  const cats=[
+    {name:'Hardware',color:'var(--hw)',done:tHw,max:mHw},
+    {name:'Software',color:'var(--sw)',done:tSw,max:mSw},
+    {name:'Sosial',  color:'var(--so)',done:tSo,max:mSo},
+  ];
+  document.getElementById('mcat-tbody').innerHTML = cats.map(c => {
+    const p = c.max ? Math.round(c.done/c.max*100) : 0;
+    return `<tr>
+      <td><span class="cat-dot" style="background:${c.color}"></span>${c.name}</td>
+      <td>${c.done}</td><td>${c.max}</td>
+      <td><div class="mini-bar"><div class="mini-bar-fill" style="width:${p}%;background:${c.color}"></div></div>${p}%</td>
+    </tr>`;
+  }).join('');
+
+  // ── RINGKASAN ──
+  document.getElementById('md-active').textContent = activeDays.length + '/' + totalDays;
+
+  const perfect = activeDays.filter(d=>d.stats.total>=95).length;
+  document.getElementById('md-perfect').textContent = perfect + ' hari';
+
+  // Streak
+  let streak=0, curStreak=0;
+  days.forEach(({stats})=>{
+    if(stats && stats.total>=50){curStreak++;streak=Math.max(streak,curStreak);}
+    else curStreak=0;
+  });
+  document.getElementById('md-streak').textContent = streak + ' hari';
+
+  const best = activeDays.reduce((b,d)=>!b||d.stats.total>b.stats.total?d:b, null);
+  const worst= activeDays.reduce((b,d)=>!b||d.stats.total<b.stats.total?d:b, null);
+  if(best) {
+    const bd=new Date(best.date);
+    document.getElementById('md-best').textContent = bd.getDate()+' '+FULL_MONTHS[bd.getMonth()].slice(0,3)+' ('+best.stats.total+'%)';
+  } else document.getElementById('md-best').textContent='—';
+  if(worst) {
+    const wd=new Date(worst.date);
+    document.getElementById('md-worst').textContent = wd.getDate()+' '+FULL_MONTHS[wd.getMonth()].slice(0,3)+' ('+worst.stats.total+'%)';
+  } else document.getElementById('md-worst').textContent='—';
+}
+</script>
+<!-- BACKUP BAR -->
+<div class="backup-bar">
+  <span class="backup-label">Data:</span>
+  <button class="backup-btn exp" onclick="exportData()">&#8595; Ekspor</button>
+  <button class="backup-btn imp" onclick="openModal()">&#8593; Impor</button>
+  <button class="backup-btn rst" onclick="resetData()">&#8856; Reset</button>
+  <span class="backup-status" id="backup-status">Tersimpan di browser ini</span>
+</div>
+</body>
+</html>
